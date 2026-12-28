@@ -38,7 +38,7 @@ The [AI-Made Design → Factory Handoff Checklist](./ai-design-handoff/) splits 
 ## What's Inside
 
 ### [BOM Cost Reference](./bom-cost-reference/)
-Shenzhen component pricing at 1,000-unit volume for every major component in an AI hardware device: SoCs (ESP32-S3 through RK3588S), memory, displays, batteries, connectivity modules, sensors, and assembly costs. Includes volume scaling multipliers and a worked example for an AI voice pendant at $33.40/unit.
+Shenzhen component pricing at 1,000-unit volume for every major component in an AI hardware device: SoCs (ESP32-S3 through RK3588S), memory, displays, batteries, connectivity modules, sensors, and assembly costs. Includes volume scaling multipliers and a worked example for an AI voice pendant at $26.90/unit.
 
 ### [DFM Checklist](./dfm-checklist/)
 29-point design-for-manufacturing checklist built for AI hardware. Covers thermal management under sustained AI inference, antenna/RF design, power profiling across sleep-to-inference states, mechanical tolerances for injection molding, PCB layout for high-speed signals, firmware update architecture, and regulatory compliance. Each item has specific pass/fail criteria and concrete fixes.

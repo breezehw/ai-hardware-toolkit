@@ -135,32 +135,63 @@ const EXAMPLE_ALIASES = {
   "usb-c leds etc.": ["Passives, connectors, USB-C, LEDs"],
   "charging ic + pmic": ["Charging IC + power management"],
 };
+// Each slot of the table, once, and the CSV category its selection must come from.
+const EXAMPLE_SLOTS = {
+  "SoC": "Processor / SoC",
+  "Memory": "Memory",
+  "Display": "Display",
+  "Battery": "Battery",
+  "Connectivity": "Connectivity",
+  "Sensors": "Sensors",
+  "PCB": "Fixed Cost",
+  "Enclosure": "Fixed Cost",
+  "Assembly": "Fixed Cost",
+  "Passives": "Fixed Cost",
+  "Power": "Fixed Cost",
+};
 {
   const bomMd = read(join(ROOT, "bom-cost-reference/README.md"));
   const section = bomMd.split(/^## Example:[^\n]*\n/m)[1]?.split(/^## /m)[0] ?? "";
   const money = (s) => +s.replace(/[*$,\s]/g, "");
-  let sum = 0, total = null, rows = 0;
+  const seen = new Map(); // slot -> count
+  const totals = [];
+  let sum = 0;
   for (const m of section.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*([^|]+?)\s*\|\s*$/gm)) {
-    const [, slot, selection, price] = m;
+    const [, rawSlot, selection, price] = m;
     if (!/\$/.test(price)) continue; // header and separator rows
-    if (/total/i.test(slot)) { total = money(price); continue; }
-    rows++; compared++;
+    const slot = rawSlot.replace(/\*/g, "").trim();
+    if (/^total$/i.test(slot)) { totals.push(money(price)); continue; }
+    compared++;
+    seen.set(slot, (seen.get(slot) ?? 0) + 1);
+    const category = EXAMPLE_SLOTS[slot];
+    if (!category) { say(`example: unknown slot "${slot}"`); continue; }
+    if (!selection.trim()) { say(`example: ${slot} has no selection`); continue; }
     const names = EXAMPLE_ALIASES[norm(selection)] ?? [selection];
-    const hits = names.map((n) => prices.find((p) => norm(p.component).startsWith(norm(n))));
-    if (hits.some((h) => !h)) { say(`example: ${slot} "${selection}" matches no CSV row`); continue; }
+    const hits = names.map((n) =>
+      prices.find((p) => p.category === category && norm(n) && norm(p.component).startsWith(norm(n))),
+    );
+    if (hits.some((h) => !h)) { say(`example: ${slot} "${selection}" matches no CSV "${category}" row`); continue; }
     const mid = Math.round(hits.reduce((s, h) => s + h.mid, 0) * 100) / 100;
     if (!near(money(price), mid)) say(`example: ${slot} "${selection}" $${money(price).toFixed(2)} ≠ CSV mid $${mid.toFixed(2)}`);
     sum += money(price);
   }
   sum = Math.round(sum * 100) / 100;
-  if (!rows || total === null) say("example: voice-pendant table not found (parser out of date?)");
+  for (const slot of Object.keys(EXAMPLE_SLOTS)) {
+    const n = seen.get(slot) ?? 0;
+    if (n !== 1) say(`example: slot ${slot} appears ${n} times, expected once`);
+  }
+  if (totals.length !== 1) say(`example: ${totals.length} total rows, expected 1`);
   else {
+    const total = totals[0];
     compared++;
     if (!near(total, sum)) say(`example: total $${total.toFixed(2)} ≠ sum of rows $${sum.toFixed(2)}`);
-    const quoted = read(join(ROOT, "README.md")).match(/voice pendant lands at \$([\d.]+)\/unit/)?.[1];
-    compared++;
-    if (quoted === undefined) say("README.md: voice-pendant figure not found (parser out of date?)");
-    else if (!near(+quoted, total)) say(`README.md: voice pendant $${quoted} ≠ example total $${total.toFixed(2)}`);
+    // every per-unit pendant figure in the root README quotes the example total
+    const quoted = [...read(join(ROOT, "README.md")).matchAll(/voice pendant[^.$]*?\$([\d.]+)\/unit/g)].map((q) => +q[1]);
+    if (!quoted.length) say("README.md: no voice-pendant $/unit figure found (parser out of date?)");
+    for (const q of quoted) {
+      compared++;
+      if (!near(q, total)) say(`README.md: voice pendant $${q.toFixed(2)}/unit ≠ example total $${total.toFixed(2)}`);
+    }
   }
 }
 
