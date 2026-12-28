@@ -41,18 +41,18 @@ The jump from 500 to 1,000 units is the steepest discount. This is why most firs
 
 | Component | Selection | Mid Price |
 |-----------|-----------|----------|
-| SoC | Rockchip RV1103 | $5.00 |
-| Memory | 512MB + 4GB eMMC | $4.00 |
+| SoC | ESP32-S3 | $2.50 |
+| Memory | 8MB PSRAM + 4MB Flash | $3.50 |
 | Display | None | $0.00 |
 | Battery | 300-500mAh | $1.40 |
-| Connectivity | BLE 5.0 module | $3.50 |
+| Connectivity | WiFi + BLE (built-in) | $0.00 |
 | Sensors | MEMS Mics x2 | $1.00 |
 | PCB | 4-layer | $0.90 |
 | Enclosure | Injection mold | $8.00 |
 | Assembly | SMT + manual | $7.50 |
 | Passives | USB-C, LEDs, etc. | $1.45 |
 | Power | Charging IC + PMIC | $0.65 |
-| **Total** | | **$33.40** |
+| **Total** | | **$26.90** |
 
 Add NRE (mold tooling, certification) on top -- see the [NRE Cost Guide](../nre-cost-guide/).
 

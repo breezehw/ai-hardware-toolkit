@@ -122,6 +122,48 @@ for (const m of mcp.matchAll(/^\s{2}"?([A-Za-z0-9 /.]+?)"?:\s*\{\s*\n\s*fullName
     say(`mcp: ${m[1]} cost ${m[3]}-${m[4]} ≠ source ${src.low}-${src.high}`);
 }
 
+// ---- worked example (bom-cost-reference/README.md) -----------------------
+// Every row of the voice-pendant table must equal the CSV mid price of the row(s) it names,
+// and the total must equal the sum, so a stale price in the example fails here. The root
+// README quotes the same total. Short names in the table that are not a CSV prefix:
+const EXAMPLE_ALIASES = {
+  "none": ["No display"],
+  "mems mics x2": ["MEMS Microphones (x2)"],
+  "4-layer": ["PCB (4-layer rigid ~50cm2)"],
+  "injection mold": ["Enclosure (injection mold 2-part)"],
+  "smt + manual": ["SMT Assembly (medium complexity)", "Manual assembly + testing"],
+  "usb-c leds etc.": ["Passives, connectors, USB-C, LEDs"],
+  "charging ic + pmic": ["Charging IC + power management"],
+};
+{
+  const bomMd = read(join(ROOT, "bom-cost-reference/README.md"));
+  const section = bomMd.split(/^## Example:[^\n]*\n/m)[1]?.split(/^## /m)[0] ?? "";
+  const money = (s) => +s.replace(/[*$,\s]/g, "");
+  let sum = 0, total = null, rows = 0;
+  for (const m of section.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*([^|]+?)\s*\|\s*$/gm)) {
+    const [, slot, selection, price] = m;
+    if (!/\$/.test(price)) continue; // header and separator rows
+    if (/total/i.test(slot)) { total = money(price); continue; }
+    rows++; compared++;
+    const names = EXAMPLE_ALIASES[norm(selection)] ?? [selection];
+    const hits = names.map((n) => prices.find((p) => norm(p.component).startsWith(norm(n))));
+    if (hits.some((h) => !h)) { say(`example: ${slot} "${selection}" matches no CSV row`); continue; }
+    const mid = Math.round(hits.reduce((s, h) => s + h.mid, 0) * 100) / 100;
+    if (!near(money(price), mid)) say(`example: ${slot} "${selection}" $${money(price).toFixed(2)} ≠ CSV mid $${mid.toFixed(2)}`);
+    sum += money(price);
+  }
+  sum = Math.round(sum * 100) / 100;
+  if (!rows || total === null) say("example: voice-pendant table not found (parser out of date?)");
+  else {
+    compared++;
+    if (!near(total, sum)) say(`example: total $${total.toFixed(2)} ≠ sum of rows $${sum.toFixed(2)}`);
+    const quoted = read(join(ROOT, "README.md")).match(/voice pendant lands at \$([\d.]+)\/unit/)?.[1];
+    compared++;
+    if (quoted === undefined) say("README.md: voice-pendant figure not found (parser out of date?)");
+    else if (!near(+quoted, total)) say(`README.md: voice pendant $${quoted} ≠ example total $${total.toFixed(2)}`);
+  }
+}
+
 // ---- breezehw.com (optional) ---------------------------------------------
 const siteArg = process.argv.indexOf("--site");
 if (siteArg > -1) {

@@ -13,7 +13,7 @@ This toolkit is the open-source source-of-truth behind [breezehw.com](https://br
 ## Common questions this toolkit answers
 
 ### How much does it cost to manufacture an AI wearable at 1,000 units?
-See the [worked example in BOM Cost Reference](./bom-cost-reference/) — an AI voice pendant lands at $33.40/unit at 1K volume, before assembly, packaging, and certification.
+See the [worked example in BOM Cost Reference](./bom-cost-reference/) — an AI voice pendant lands at $26.90/unit at 1K volume, assembly included, before packaging and certification.
 
 ### What is a realistic NRE budget for a first-time AI hardware product?
 [NRE Cost Guide](./nre-cost-guide/) walks through two budgeted examples — an AI voice pendant at $103K NRE and a smart camera at $162K NRE — covering industrial design, mechanical engineering, electronics, firmware, tooling, prototyping, and certification.
