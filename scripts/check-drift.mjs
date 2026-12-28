@@ -158,9 +158,9 @@ const EXAMPLE_SLOTS = {
   let sum = 0;
   for (const m of section.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*([^|]+?)\s*\|\s*$/gm)) {
     const [, rawSlot, selection, price] = m;
-    if (!/\$/.test(price)) continue; // header and separator rows
     const slot = rawSlot.replace(/\*/g, "").trim();
-    if (/^total$/i.test(slot)) { totals.push(money(price)); continue; }
+    if (/^total$/i.test(slot)) { totals.push(/\$/.test(price) ? money(price) : NaN); continue; }
+    if (!/\$/.test(price)) continue; // header and separator rows
     compared++;
     seen.set(slot, (seen.get(slot) ?? 0) + 1);
     const category = EXAMPLE_SLOTS[slot];
@@ -185,9 +185,13 @@ const EXAMPLE_SLOTS = {
     const total = totals[0];
     compared++;
     if (!near(total, sum)) say(`example: total $${total.toFixed(2)} ≠ sum of rows $${sum.toFixed(2)}`);
-    // every per-unit pendant figure in the root README quotes the example total
-    const quoted = [...read(join(ROOT, "README.md")).matchAll(/voice pendant[^.$]*?\$([\d.]+)\/unit/g)].map((q) => +q[1]);
-    if (!quoted.length) say("README.md: no voice-pendant $/unit figure found (parser out of date?)");
+    // every per-unit pendant figure in the root README quotes the example total; it has two
+    // (the BOM line and the folder list), any case, Markdown emphasis ignored
+    const README_PENDANT_FIGURES = 2;
+    const rootText = read(join(ROOT, "README.md")).replace(/[*_]/g, "");
+    const quoted = [...rootText.matchAll(/voice pendant[^.$]*?\$([\d.]+)\/unit/gi)].map((q) => +q[1]);
+    if (quoted.length !== README_PENDANT_FIGURES)
+      say(`README.md: found ${quoted.length} voice-pendant $/unit figures, expected ${README_PENDANT_FIGURES} (parser out of date?)`);
     for (const q of quoted) {
       compared++;
       if (!near(q, total)) say(`README.md: voice pendant $${q.toFixed(2)}/unit ≠ example total $${total.toFixed(2)}`);
